@@ -1,8 +1,8 @@
 import { defineConfig } from 'astro/config';
 import tailwind from '@astrojs/tailwind';
 
-// TODO: 部署后改成你的真实域名，sitemap 和 canonical 会用到
-const SITE = 'https://devtools-box.example.com';
+// 部署到 Vercel 的子域名。以后绑自定义域名时改这一行即可。
+const SITE = 'https://devtools-box.vercel.app';
 
 export default defineConfig({
   site: SITE,

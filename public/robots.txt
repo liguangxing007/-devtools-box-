@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# 部署后把域名改成你的真实域名（和 astro.config.mjs 里的 site 一致）
-Sitemap: https://devtools-box.example.com/sitemap.xml
+# 绑自定义域名后，把这里和 astro.config.mjs 的 site 一起改掉
+Sitemap: https://devtools-box.vercel.app/sitemap.xml
