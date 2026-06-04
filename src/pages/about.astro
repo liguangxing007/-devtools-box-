@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../data/tools.js';
+---
+
+<Layout
+  title="About"
+  description="About DevTools Box — free, fast, privacy-friendly tools for front-end developers."
+>
+  <h1 class="text-2xl font-bold mb-4">About {SITE_NAME}</h1>
+  <div class="prose prose-invert text-zinc-400 space-y-4 max-w-2xl text-sm leading-relaxed">
+    <p>
+      {SITE_NAME} is a growing collection of small, fast tools for front-end
+      developers and designers. Every tool runs entirely in your browser — no
+      sign-up, no uploads, no tracking of your data.
+    </p>
+    <p>
+      Built by a front-end developer, for front-end developers. New tools are
+      added regularly. Got a request? Reach out on X.
+    </p>
+  </div>
+</Layout>

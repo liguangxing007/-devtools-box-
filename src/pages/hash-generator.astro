@@ -1,0 +1,72 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Hash Generator (SHA-1/256/384/512)"
+  description="Free online hash generator. Compute SHA-1, SHA-256, SHA-384 and SHA-512 hashes from any text, locally in your browser."
+  keywords="sha256 generator, hash generator online, sha512, sha1 hash, generate hash"
+>
+  <h1 class="text-2xl font-bold mb-1">🔐 Hash Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Compute SHA hashes from any text — locally, nothing is uploaded.
+  </p>
+
+  <label class="block text-sm text-zinc-400 mb-1">Input text</label>
+  <textarea id="input" spellcheck="false" placeholder="Type or paste text to hash…"
+    class="w-full h-32 bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm resize-y focus:outline-none focus:border-indigo-500">hello world</textarea>
+
+  <div id="results" class="mt-5 space-y-3"></div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About hashing</h2>
+    <p>
+      A cryptographic hash turns any input into a fixed-length fingerprint;
+      the same input always gives the same hash, but you can't reverse it.
+      Useful for checksums, integrity checks and deduplication. This tool uses
+      the browser's built-in Web Crypto API. Note: <b>MD5</b> isn't supported by
+      the browser (it's insecure) — prefer SHA-256 or stronger.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('input'), results = $('results');
+  const ALGOS = ['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'];
+
+  async function hash(algo, text) {
+    const data = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest(algo, data);
+    return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // 构建一次 DOM，之后只更新值
+  ALGOS.forEach((algo) => {
+    const wrap = document.createElement('div');
+    wrap.innerHTML =
+      `<div class="flex items-center justify-between mb-1">
+         <span class="text-sm text-indigo-300">${algo}</span>
+         <button data-algo="${algo}" class="copy text-xs px-3 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">Copy</button>
+       </div>
+       <pre id="h-${algo}" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-emerald-300 text-xs break-all whitespace-pre-wrap"></pre>`;
+    results.appendChild(wrap);
+  });
+
+  async function compute() {
+    const text = input.value;
+    for (const algo of ALGOS) {
+      $(`h-${algo}`).textContent = await hash(algo, text);
+    }
+  }
+
+  results.querySelectorAll('.copy').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      await navigator.clipboard.writeText($(`h-${btn.dataset.algo}`).textContent);
+      const t = btn.textContent; btn.textContent = '✓'; setTimeout(() => (btn.textContent = t), 1000);
+    });
+  });
+
+  input.addEventListener('input', compute);
+  compute();
+</script>

@@ -1,0 +1,97 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="PX to REM Converter"
+  description="Free px to rem converter. Convert pixels to rem and rem to px based on your root font size, with a handy reference table. Runs in your browser."
+  keywords="px to rem, rem to px, px rem converter, css unit converter, pixel to rem"
+>
+  <h1 class="text-2xl font-bold mb-1">📐 PX ↔ REM Converter</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Convert between px and rem based on your root font size.
+  </p>
+
+  <div class="flex items-end gap-3 mb-6 text-sm">
+    <label>
+      <span class="block text-zinc-400 mb-1">Root font size (1rem =)</span>
+      <div class="flex items-center gap-2">
+        <input id="root" type="number" value="16" min="1" class="w-24 bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+        <span class="text-zinc-500">px</span>
+      </div>
+    </label>
+  </div>
+
+  <div class="grid sm:grid-cols-2 gap-4">
+    <div class="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5">
+      <label class="block text-zinc-400 text-sm mb-2">PX</label>
+      <div class="flex items-center gap-2">
+        <input id="px" type="number" value="24" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2 text-lg" />
+        <span class="text-zinc-500">px</span>
+      </div>
+      <p class="mt-3 text-sm text-zinc-500">= <b id="px-out" class="text-emerald-400 font-mono">1.5</b> rem</p>
+    </div>
+
+    <div class="bg-zinc-900/40 border border-zinc-800 rounded-xl p-5">
+      <label class="block text-zinc-400 text-sm mb-2">REM</label>
+      <div class="flex items-center gap-2">
+        <input id="rem" type="number" value="1.5" step="0.1" class="flex-1 bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2 text-lg" />
+        <span class="text-zinc-500">rem</span>
+      </div>
+      <p class="mt-3 text-sm text-zinc-500">= <b id="rem-out" class="text-emerald-400 font-mono">24</b> px</p>
+    </div>
+  </div>
+
+  <h2 class="text-zinc-400 text-sm mt-8 mb-2">Quick reference</h2>
+  <div class="overflow-x-auto">
+    <table class="text-sm w-full max-w-md border border-zinc-800 rounded-lg overflow-hidden">
+      <thead class="bg-zinc-900 text-zinc-400">
+        <tr><th class="text-left px-4 py-2">px</th><th class="text-left px-4 py-2">rem</th></tr>
+      </thead>
+      <tbody id="table" class="font-mono text-zinc-300"></tbody>
+    </table>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About px and rem</h2>
+    <p>
+      <code class="text-zinc-300">rem</code> units are relative to the root
+      (<code>&lt;html&gt;</code>) font size — by default 16px in browsers. Using
+      rem keeps your layout scalable and accessible, since it respects the user's
+      font-size preference. This converter does the math both ways for any root
+      size you set.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const root = $('root'), px = $('px'), rem = $('rem');
+
+  const trim = (n) => parseFloat(n.toFixed(4)).toString();
+
+  function fromPx() {
+    const r = Number(root.value) || 16;
+    $('px-out').textContent = trim((Number(px.value) || 0) / r);
+  }
+  function fromRem() {
+    const r = Number(root.value) || 16;
+    $('rem-out').textContent = trim((Number(rem.value) || 0) * r);
+  }
+  function buildTable() {
+    const r = Number(root.value) || 16;
+    const rows = [8, 12, 14, 16, 18, 20, 24, 32, 40, 48, 64];
+    $('table').innerHTML = rows
+      .map(
+        (p) =>
+          `<tr class="border-t border-zinc-800"><td class="px-4 py-1.5">${p}px</td><td class="px-4 py-1.5">${trim(p / r)}rem</td></tr>`
+      )
+      .join('');
+  }
+
+  px.addEventListener('input', fromPx);
+  rem.addEventListener('input', fromRem);
+  root.addEventListener('input', () => { fromPx(); fromRem(); buildTable(); });
+
+  fromPx(); fromRem(); buildTable();
+</script>

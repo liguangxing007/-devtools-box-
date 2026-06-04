@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Regex Tester"
+  description="Free online regex tester. Test JavaScript regular expressions live with highlighted matches, capture groups and flags. Runs in your browser."
+  keywords="regex tester, regular expression tester, test regex online, javascript regex"
+>
+  <h1 class="text-2xl font-bold mb-1">🔍 Regex Tester</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Test JavaScript regular expressions with live match highlighting.
+  </p>
+
+  <div class="flex items-center gap-2 mb-4 font-mono text-sm">
+    <span class="text-zinc-500">/</span>
+    <input
+      id="pattern"
+      value="\\b\\w+@\\w+\\.\\w+\\b"
+      spellcheck="false"
+      class="flex-1 bg-zinc-900 border border-zinc-800 rounded-md px-3 py-2 text-indigo-300 focus:outline-none focus:border-indigo-500"
+    />
+    <span class="text-zinc-500">/</span>
+    <input
+      id="flags"
+      value="g"
+      spellcheck="false"
+      class="w-20 bg-zinc-900 border border-zinc-800 rounded-md px-3 py-2 text-amber-300 focus:outline-none focus:border-indigo-500"
+    />
+  </div>
+
+  <div id="error" class="text-red-400 text-sm mb-2 h-5"></div>
+
+  <textarea
+    id="text"
+    spellcheck="false"
+    class="w-full h-40 bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm resize-y focus:outline-none focus:border-indigo-500"
+  >Contact us at hello@example.com or sales@devtools.io for more info.</textarea>
+
+  <h2 class="text-zinc-400 text-sm mt-5 mb-1">
+    Result — <span id="count" class="text-emerald-400">0</span> matches
+  </h2>
+  <div
+    id="output"
+    class="w-full min-h-[80px] bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm whitespace-pre-wrap break-words"
+  ></div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About this regex tester</h2>
+    <p>
+      Enter a pattern and flags (such as <code>g</code> global, <code>i</code>
+      case-insensitive, <code>m</code> multiline), type or paste a test string,
+      and matches are highlighted instantly using the JavaScript regular
+      expression engine. Useful for validating emails, extracting data, or
+      debugging a tricky pattern.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const pattern = $('pattern'), flags = $('flags'), text = $('text');
+  const output = $('output'), count = $('count'), errEl = $('error');
+
+  const escapeHtml = (s) =>
+    s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+  function run() {
+    errEl.textContent = '';
+    const src = text.value;
+    let f = flags.value;
+    if (!f.includes('g')) f += 'g'; // 高亮需要全局匹配
+    let re;
+    try {
+      re = new RegExp(pattern.value, f);
+    } catch (e) {
+      errEl.textContent = '✗ ' + e.message;
+      output.textContent = src;
+      count.textContent = '0';
+      return;
+    }
+
+    let result = '', last = 0, n = 0, m;
+    if (pattern.value === '') { output.textContent = src; count.textContent = '0'; return; }
+    re.lastIndex = 0;
+    while ((m = re.exec(src)) !== null) {
+      n++;
+      result += escapeHtml(src.slice(last, m.index));
+      result += `<mark class="bg-indigo-500/40 text-indigo-100 rounded px-0.5">${escapeHtml(m[0])}</mark>`;
+      last = m.index + m[0].length;
+      if (m[0] === '') re.lastIndex++; // 防止空匹配死循环
+    }
+    result += escapeHtml(src.slice(last));
+    output.innerHTML = result || '<span class="text-zinc-600">No matches</span>';
+    count.textContent = String(n);
+  }
+
+  [pattern, flags, text].forEach((el) => el.addEventListener('input', run));
+  run();
+</script>

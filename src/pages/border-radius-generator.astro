@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Border Radius Generator"
+  description="Free CSS border-radius generator. Control each corner independently or create organic blob shapes, preview live and copy the CSS."
+  keywords="border radius generator, css border-radius, blob shape generator, rounded corners css"
+>
+  <h1 class="text-2xl font-bold mb-1">⬛ Border Radius Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Control each corner, or go organic, then copy the <code>border-radius</code>.
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="rounded-xl border border-zinc-800 flex items-center justify-center min-h-[300px] bg-zinc-100">
+      <div id="shape" class="w-44 h-44 bg-gradient-to-br from-indigo-500 to-pink-500"></div>
+    </div>
+
+    <div class="space-y-4 text-sm">
+      <label class="flex items-center gap-2">
+        <input type="checkbox" id="organic" class="accent-indigo-500" />
+        <span class="text-zinc-400">Organic / blob mode (independent X &amp; Y)</span>
+      </label>
+
+      <label class="block">
+        <span class="text-zinc-400">Top-left: <b id="tl-val">24</b>%</span>
+        <input id="tl" type="range" min="0" max="100" value="24" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Top-right: <b id="tr-val">76</b>%</span>
+        <input id="tr" type="range" min="0" max="100" value="76" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Bottom-right: <b id="br-val">35</b>%</span>
+        <input id="br" type="range" min="0" max="100" value="35" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Bottom-left: <b id="bl-val">65</b>%</span>
+        <input id="bl" type="range" min="0" max="100" value="65" class="w-full" />
+      </label>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-zinc-400">CSS</span>
+          <button id="copy" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Copy</button>
+        </div>
+        <pre id="code" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-emerald-300 overflow-x-auto whitespace-pre-wrap"></pre>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About border-radius</h2>
+    <p>
+      The CSS <code class="text-zinc-300">border-radius</code> property rounds the
+      corners of an element. With four values you control each corner; with the
+      slash syntax (<code>x / y</code>) you set separate horizontal and vertical
+      radii, which is how the soft, asymmetric "blob" shapes are made. Toggle
+      organic mode to design those, then copy the result.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const shape = $('shape'), code = $('code');
+  const corners = ['tl', 'tr', 'br', 'bl'];
+
+  function build() {
+    const v = {};
+    corners.forEach((c) => { v[c] = $(c).value; $(c + '-val').textContent = $(c).value; });
+    let css;
+    if ($('organic').checked) {
+      // 用 slash 语法生成不对称有机形状
+      css = `${v.tl}% ${v.tr}% ${v.br}% ${v.bl}% / ${v.bl}% ${v.br}% ${v.tr}% ${v.tl}%`;
+    } else {
+      css = `${v.tl}% ${v.tr}% ${v.br}% ${v.bl}%`;
+    }
+    shape.style.borderRadius = css;
+    code.textContent = `border-radius: ${css};`;
+  }
+
+  [...corners, 'organic'].forEach((id) => $(id).addEventListener('input', build));
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(code.textContent);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+  build();
+</script>

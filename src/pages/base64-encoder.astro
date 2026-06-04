@@ -1,0 +1,83 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Base64 Encode / Decode"
+  description="Free online Base64 encoder and decoder. Convert text to Base64 or decode Base64 back to text, with full Unicode support. Runs in your browser."
+  keywords="base64 encode, base64 decode, base64 converter, encode decode base64 online"
+>
+  <h1 class="text-2xl font-bold mb-1">🔁 Base64 Encode / Decode</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Convert text to and from Base64 — Unicode-safe, fully in your browser.
+  </p>
+
+  <label class="block text-sm text-zinc-400 mb-1">Input</label>
+  <textarea
+    id="input"
+    spellcheck="false"
+    placeholder="Type or paste text / Base64 here…"
+    class="w-full h-36 bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm resize-y focus:outline-none focus:border-indigo-500"
+  ></textarea>
+
+  <div class="flex flex-wrap gap-2 my-3 text-sm">
+    <button id="encode" class="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">↓ Encode</button>
+    <button id="decode" class="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">↑ Decode</button>
+    <button id="swap" class="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">⇅ Use output as input</button>
+    <button id="copy" class="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors ml-auto">Copy output</button>
+  </div>
+
+  <div id="error" class="text-red-400 text-sm mb-1 h-5"></div>
+
+  <label class="block text-sm text-zinc-400 mb-1">Output</label>
+  <textarea
+    id="output"
+    spellcheck="false"
+    readonly
+    class="w-full h-36 bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm resize-y text-emerald-300 focus:outline-none"
+  ></textarea>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About Base64</h2>
+    <p>
+      Base64 encodes binary or text data into an ASCII string using 64 safe
+      characters, commonly used in data URLs, JWTs, email attachments and APIs.
+      This tool encodes and decodes with full UTF-8 / emoji support and never
+      uploads your data — everything happens locally in your browser.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('input'), output = $('output'), errEl = $('error');
+
+  function utf8ToB64(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64) {
+    const bin = atob(b64.trim());
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+
+  $('encode').addEventListener('click', () => {
+    errEl.textContent = '';
+    try { output.value = utf8ToB64(input.value); }
+    catch (e) { errEl.textContent = '✗ ' + e.message; }
+  });
+  $('decode').addEventListener('click', () => {
+    errEl.textContent = '';
+    try { output.value = b64ToUtf8(input.value); }
+    catch (e) { errEl.textContent = '✗ Not valid Base64'; }
+  });
+  $('swap').addEventListener('click', () => { input.value = output.value; output.value = ''; });
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(output.value);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+</script>

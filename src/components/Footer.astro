@@ -1,0 +1,17 @@
+---
+import { SITE_NAME } from '../data/tools.js';
+const year = 2026; // 静态站点，写死即可；需要的话部署时换成构建时间
+---
+
+<footer class="border-t border-zinc-800 mt-12">
+  <div
+    class="max-w-5xl mx-auto px-4 py-6 text-sm text-zinc-500 flex flex-col sm:flex-row items-center justify-between gap-2"
+  >
+    <p>© {year} {SITE_NAME}. All tools run 100% in your browser.</p>
+    <p class="flex items-center gap-3">
+      <a href="/" class="hover:text-zinc-300">Home</a>
+      <span>·</span>
+      <a href="/about" class="hover:text-zinc-300">About</a>
+    </p>
+  </div>
+</footer>

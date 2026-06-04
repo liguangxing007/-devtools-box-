@@ -1,0 +1,92 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="JSON Formatter & Validator"
+  description="Free online JSON formatter and validator. Beautify, minify and validate JSON instantly in your browser. Shows clear error messages."
+  keywords="json formatter, json validator, json beautifier, minify json, format json online"
+>
+  <h1 class="text-2xl font-bold mb-1">📋 JSON Formatter &amp; Validator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Paste JSON, then beautify, minify or validate it. Everything stays in your browser.
+  </p>
+
+  <div class="flex flex-wrap gap-2 mb-3 text-sm">
+    <button id="format" class="px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Beautify</button>
+    <button id="minify" class="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">Minify</button>
+    <button id="copy" class="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">Copy</button>
+    <button id="clear" class="px-3 py-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">Clear</button>
+    <label class="flex items-center gap-2 ml-auto text-zinc-400">
+      Indent
+      <select id="indent" class="bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1">
+        <option value="2">2 spaces</option>
+        <option value="4">4 spaces</option>
+        <option value="tab">Tab</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="status" class="text-sm mb-2 h-5"></div>
+
+  <textarea
+    id="input"
+    spellcheck="false"
+    placeholder='{"hello": "world", "items": [1, 2, 3]}'
+    class="w-full h-[420px] bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm text-zinc-100 resize-y focus:outline-none focus:border-indigo-500"
+  ></textarea>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About this JSON formatter</h2>
+    <p>
+      Paste any JSON and click <b>Beautify</b> to pretty-print it with consistent
+      indentation, or <b>Minify</b> to strip whitespace for production. If the
+      JSON is invalid, you'll get the exact error message so you can fix it fast.
+      Your data never leaves your browser — nothing is sent to a server.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('input'), status = $('status');
+
+  function getIndent() {
+    const v = $('indent').value;
+    return v === 'tab' ? '\t' : Number(v);
+  }
+
+  function setStatus(msg, ok) {
+    status.textContent = msg;
+    status.className = 'text-sm mb-2 h-5 ' + (ok ? 'text-emerald-400' : 'text-red-400');
+  }
+
+  function parseOrShowError() {
+    if (!input.value.trim()) { setStatus('', true); return undefined; }
+    try {
+      const obj = JSON.parse(input.value);
+      setStatus('✓ Valid JSON', true);
+      return obj;
+    } catch (e) {
+      setStatus('✗ ' + e.message, false);
+      return undefined;
+    }
+  }
+
+  $('format').addEventListener('click', () => {
+    const obj = parseOrShowError();
+    if (obj !== undefined) input.value = JSON.stringify(obj, null, getIndent());
+  });
+  $('minify').addEventListener('click', () => {
+    const obj = parseOrShowError();
+    if (obj !== undefined) input.value = JSON.stringify(obj);
+  });
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(input.value);
+    setStatus('Copied to clipboard', true);
+  });
+  $('clear').addEventListener('click', () => { input.value = ''; setStatus('', true); });
+
+  // 输入时实时校验
+  input.addEventListener('input', parseOrShowError);
+</script>

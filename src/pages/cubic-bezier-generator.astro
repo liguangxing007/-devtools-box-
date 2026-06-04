@@ -1,0 +1,161 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Cubic Bezier Generator"
+  description="Free cubic-bezier easing generator for CSS. Drag the handles to design a custom animation timing function, preview it live, and copy the code."
+  keywords="cubic bezier generator, css easing generator, animation timing function, ease curve css"
+>
+  <h1 class="text-2xl font-bold mb-1">📈 Cubic Bezier Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Drag the two handles to shape your CSS easing curve, then copy the code.
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-8">
+    <!-- Curve editor -->
+    <div>
+      <svg id="svg" viewBox="0 0 300 600" class="w-full max-w-[320px] mx-auto touch-none select-none">
+        <!-- unit square -->
+        <rect x="0" y="150" width="300" height="300" fill="none" stroke="#3f3f46" stroke-width="1" />
+        <line x1="0" y1="450" x2="300" y2="150" stroke="#27272a" stroke-width="1" stroke-dasharray="4 4" />
+        <!-- handle lines -->
+        <line id="line1" stroke="#6366f1" stroke-width="2" />
+        <line id="line2" stroke="#ec4899" stroke-width="2" />
+        <!-- curve -->
+        <path id="curve" fill="none" stroke="#fafafa" stroke-width="3" stroke-linecap="round" />
+        <!-- handles -->
+        <circle id="h1" r="9" fill="#6366f1" class="cursor-grab" />
+        <circle id="h2" r="9" fill="#ec4899" class="cursor-grab" />
+      </svg>
+    </div>
+
+    <!-- Output + preview -->
+    <div class="space-y-5">
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-zinc-400 text-sm">CSS</span>
+          <button id="copy" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Copy</button>
+        </div>
+        <pre id="code" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-emerald-300 overflow-x-auto"></pre>
+      </div>
+
+      <div>
+        <span class="text-zinc-400 text-sm">Presets</span>
+        <div class="flex flex-wrap gap-2 mt-2 text-xs" id="presets"></div>
+      </div>
+
+      <div>
+        <span class="text-zinc-400 text-sm">Live preview</span>
+        <div class="mt-2 bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+          <div class="relative h-6">
+            <div id="dot" class="absolute top-0 left-0 w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About cubic-bezier easing</h2>
+    <p>
+      CSS animations and transitions use a timing function to control how a value
+      changes over time. <code class="text-zinc-300">cubic-bezier(x1, y1, x2, y2)</code>
+      defines that curve with two control points. Drag the handles above to design
+      acceleration, deceleration or bouncy overshoot, watch the live preview, and
+      copy the value into your <code>transition</code> or <code>animation</code>.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const svg = $('svg'), curve = $('curve'), code = $('code'), dot = $('dot');
+  const h1 = $('h1'), h2 = $('h2'), line1 = $('line1'), line2 = $('line2');
+
+  // 单位坐标 <-> SVG 坐标。x:0..1 -> 0..300；y:0..1 -> 450..150（含上下各 150 溢出空间）
+  const toPx = (x, y) => [x * 300, 450 - y * 300];
+  const toUnit = (px, py) => [px / 300, (450 - py) / 300];
+
+  let p1 = [0.42, 0], p2 = [0.58, 1]; // 默认 ease-in-out
+
+  const presets = {
+    ease: [0.25, 0.1, 0.25, 1],
+    linear: [0, 0, 1, 1],
+    'ease-in': [0.42, 0, 1, 1],
+    'ease-out': [0, 0, 0.58, 1],
+    'ease-in-out': [0.42, 0, 0.58, 1],
+    bounce: [0.34, 1.56, 0.64, 1],
+  };
+
+  function render() {
+    const [x1, y1] = toPx(p1[0], p1[1]);
+    const [x2, y2] = toPx(p2[0], p2[1]);
+    curve.setAttribute('d', `M0,450 C${x1},${y1} ${x2},${y2} 300,150`);
+    h1.setAttribute('cx', x1); h1.setAttribute('cy', y1);
+    h2.setAttribute('cx', x2); h2.setAttribute('cy', y2);
+    line1.setAttribute('x1', 0); line1.setAttribute('y1', 450);
+    line1.setAttribute('x2', x1); line1.setAttribute('y2', y1);
+    line2.setAttribute('x1', 300); line2.setAttribute('y1', 150);
+    line2.setAttribute('x2', x2); line2.setAttribute('y2', y2);
+
+    const fmt = (n) => Math.round(n * 100) / 100;
+    const val = `cubic-bezier(${fmt(p1[0])}, ${fmt(p1[1])}, ${fmt(p2[0])}, ${fmt(p2[1])})`;
+    code.textContent = `transition-timing-function: ${val};`;
+    dot.dataset.easing = val;
+  }
+
+  // 拖拽
+  let active = null;
+  function clientToUnit(e) {
+    const rect = svg.getBoundingClientRect();
+    const px = ((e.clientX - rect.left) / rect.width) * 300;
+    const py = ((e.clientY - rect.top) / rect.height) * 600;
+    let [ux, uy] = toUnit(px, py);
+    ux = Math.max(0, Math.min(1, ux));        // x 限制在 0..1
+    uy = Math.max(-0.5, Math.min(1.5, uy));   // y 允许溢出
+    return [ux, uy];
+  }
+  function start(el, pt) {
+    el.addEventListener('pointerdown', (e) => {
+      active = pt; el.setPointerCapture(e.pointerId); el.style.cursor = 'grabbing';
+    });
+  }
+  start(h1, 'p1'); start(h2, 'p2');
+  svg.addEventListener('pointermove', (e) => {
+    if (!active) return;
+    const u = clientToUnit(e);
+    if (active === 'p1') p1 = u; else p2 = u;
+    render();
+  });
+  window.addEventListener('pointerup', () => {
+    active = null; h1.style.cursor = 'grab'; h2.style.cursor = 'grab';
+  });
+
+  // 预设
+  const wrap = $('presets');
+  Object.entries(presets).forEach(([name, v]) => {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.className = 'px-2.5 py-1 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors';
+    b.addEventListener('click', () => { p1 = [v[0], v[1]]; p2 = [v[2], v[3]]; render(); });
+    wrap.appendChild(b);
+  });
+
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(`cubic-bezier(${dot.dataset.easing.match(/\(([^)]+)\)/)[1]})`);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+
+  // 动画预览：来回移动
+  let at = false;
+  dot.style.transitionDuration = '1s';
+  setInterval(() => {
+    dot.style.transitionTimingFunction = dot.dataset.easing || 'ease';
+    at = !at;
+    dot.style.left = at ? 'calc(100% - 24px)' : '0px';
+  }, 1300);
+
+  render();
+</script>

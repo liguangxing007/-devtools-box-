@@ -1,0 +1,108 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="CSS Clamp Generator — Fluid Typography"
+  description="Free CSS clamp() generator for fluid, responsive font sizes. Set min/max font size and viewport, get a clamp() value that scales smoothly. Copy the code."
+  keywords="css clamp generator, fluid typography, responsive font size css, clamp calculator"
+>
+  <h1 class="text-2xl font-bold mb-1">🔡 CSS Clamp Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Fluid, responsive font sizes that scale smoothly between two viewport widths.
+  </p>
+
+  <div class="grid sm:grid-cols-2 gap-4 max-w-xl text-sm">
+    <label>
+      <span class="block text-zinc-400 mb-1">Min font size (px)</span>
+      <input id="minF" type="number" value="16" class="w-full bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+    </label>
+    <label>
+      <span class="block text-zinc-400 mb-1">Max font size (px)</span>
+      <input id="maxF" type="number" value="48" class="w-full bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+    </label>
+    <label>
+      <span class="block text-zinc-400 mb-1">Min viewport (px)</span>
+      <input id="minV" type="number" value="320" class="w-full bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+    </label>
+    <label>
+      <span class="block text-zinc-400 mb-1">Max viewport (px)</span>
+      <input id="maxV" type="number" value="1280" class="w-full bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+    </label>
+  </div>
+
+  <div class="mt-5">
+    <div class="flex items-center justify-between mb-1">
+      <span class="text-zinc-400 text-sm">CSS</span>
+      <button id="copy" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Copy</button>
+    </div>
+    <pre id="code" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-emerald-300 overflow-x-auto whitespace-pre-wrap"></pre>
+  </div>
+
+  <div class="mt-6">
+    <div class="flex items-center justify-between text-sm text-zinc-400 mb-2">
+      <span>Live preview</span>
+      <span>Simulated viewport: <b id="vw-val" class="text-zinc-200">800</b>px</span>
+    </div>
+    <input id="vw" type="range" min="320" max="1280" value="800" class="w-full mb-3" />
+    <div class="bg-zinc-900 border border-zinc-800 rounded-lg p-5 overflow-hidden">
+      <span id="preview" class="text-zinc-100 font-semibold leading-tight">The quick brown fox</span>
+      <span id="size-note" class="block text-xs text-zinc-500 mt-2"></span>
+    </div>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About fluid typography with clamp()</h2>
+    <p>
+      <code class="text-zinc-300">clamp(min, preferred, max)</code> lets a font
+      size grow with the viewport but never go below the min or above the max —
+      so you get smooth, responsive type without a pile of media queries. This
+      generator computes the <code>vw</code>-based preferred value for you. Base
+      assumed at 16px = 1rem.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const ROOT = 16;
+  const ids = ['minF', 'maxF', 'minV', 'maxV'];
+
+  function compute() {
+    const minF = Number($('minF').value), maxF = Number($('maxF').value);
+    const minV = Number($('minV').value), maxV = Number($('maxV').value);
+    if (!(maxV > minV)) { $('code').textContent = '/* Max viewport must be larger than min viewport */'; return null; }
+
+    const slope = (maxF - minF) / (maxV - minV);
+    const yIntersect = minF - slope * minV; // px
+    const preferredRem = (yIntersect / ROOT).toFixed(4);
+    const slopeVw = (slope * 100).toFixed(4);
+    const minRem = (minF / ROOT).toFixed(4);
+    const maxRem = (maxF / ROOT).toFixed(4);
+
+    const css = `font-size: clamp(${minRem}rem, ${preferredRem}rem + ${slopeVw}vw, ${maxRem}rem);`;
+    $('code').textContent = css;
+    return { minF, maxF, minV, maxV, slope, yIntersect };
+  }
+
+  function preview() {
+    const data = compute();
+    if (!data) return;
+    const vw = Number($('vw').value);
+    $('vw-val').textContent = vw;
+    // 按公式算出当前视口下的实际像素值（并夹在 min/max 之间）
+    let px = data.yIntersect + data.slope * vw;
+    px = Math.max(Math.min(data.minF, data.maxF), Math.min(Math.max(data.minF, data.maxF), px));
+    $('preview').style.fontSize = px + 'px';
+    $('size-note').textContent = `At ${vw}px viewport → ${px.toFixed(1)}px`;
+  }
+
+  ids.forEach((id) => $(id).addEventListener('input', preview));
+  $('vw').addEventListener('input', preview);
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('code').textContent);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+  preview();
+</script>

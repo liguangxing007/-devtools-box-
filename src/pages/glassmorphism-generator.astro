@@ -1,0 +1,104 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Glassmorphism Generator"
+  description="Free glassmorphism CSS generator. Create frosted glass effects with backdrop blur and transparency, preview live, and copy the CSS."
+  keywords="glassmorphism generator, frosted glass css, backdrop-filter blur, glass effect css"
+>
+  <h1 class="text-2xl font-bold mb-1">🧊 Glassmorphism Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Design a frosted-glass card and copy the <code>backdrop-filter</code> CSS.
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Preview on a colorful backdrop so the blur is visible -->
+    <div
+      class="rounded-xl border border-zinc-800 flex items-center justify-center min-h-[300px] p-8"
+      style="background: linear-gradient(135deg,#f59e0b,#ec4899 45%,#6366f1);"
+    >
+      <div id="glass" class="w-full h-40 rounded-2xl flex items-center justify-center text-white font-medium">
+        Glassmorphism
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="space-y-4 text-sm">
+      <label class="block">
+        <span class="text-zinc-400">Blur: <b id="blur-val">12</b>px</span>
+        <input id="blur" type="range" min="0" max="40" value="12" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Transparency: <b id="op-val">0.15</b></span>
+        <input id="op" type="range" min="0" max="100" value="15" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Border radius: <b id="rad-val">16</b>px</span>
+        <input id="rad" type="range" min="0" max="50" value="16" class="w-full" />
+      </label>
+      <label class="flex items-center gap-2">
+        <input type="color" id="color" value="#ffffff" class="h-9 w-12 bg-transparent rounded cursor-pointer" />
+        <span class="text-zinc-400">Tint color</span>
+      </label>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-zinc-400">CSS</span>
+          <button id="copy" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Copy</button>
+        </div>
+        <pre id="code" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-emerald-300 overflow-x-auto whitespace-pre-wrap"></pre>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About glassmorphism in CSS</h2>
+    <p>
+      Glassmorphism is the frosted-glass UI style built with a semi-transparent
+      background plus <code class="text-zinc-300">backdrop-filter: blur()</code>.
+      This generator lets you tune the blur amount, transparency, tint and
+      corner radius, then copy a complete CSS snippet. Note: remember to keep a
+      colorful background behind the element, otherwise the blur has nothing to
+      show.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const glass = $('glass'), code = $('code');
+
+  function hexToRgba(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function build() {
+    const blur = $('blur').value, op = ($('op').value / 100).toFixed(2),
+      rad = $('rad').value, color = $('color').value;
+    $('blur-val').textContent = blur; $('op-val').textContent = op; $('rad-val').textContent = rad;
+    const bg = hexToRgba(color, op);
+    const css =
+      `background: ${bg};\n` +
+      `backdrop-filter: blur(${blur}px);\n` +
+      `-webkit-backdrop-filter: blur(${blur}px);\n` +
+      `border-radius: ${rad}px;\n` +
+      `border: 1px solid ${hexToRgba(color, 0.18)};`;
+    glass.style.background = bg;
+    glass.style.backdropFilter = `blur(${blur}px)`;
+    glass.style.webkitBackdropFilter = `blur(${blur}px)`;
+    glass.style.borderRadius = rad + 'px';
+    glass.style.border = `1px solid ${hexToRgba(color, 0.18)}`;
+    code.textContent = css;
+  }
+
+  ['blur', 'op', 'rad', 'color'].forEach((id) => $(id).addEventListener('input', build));
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(code.textContent);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+  build();
+</script>

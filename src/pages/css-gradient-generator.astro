@@ -1,0 +1,113 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="CSS Gradient Generator"
+  description="Free visual CSS gradient generator. Build linear and radial gradients, adjust colors and angle, and copy the CSS code instantly. Runs in your browser."
+  keywords="css gradient generator, linear gradient generator, radial gradient css, background gradient css"
+>
+  <h1 class="text-2xl font-bold mb-1">🌈 CSS Gradient Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Pick colors, choose a type and angle, then copy ready-to-use CSS.
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Preview -->
+    <div
+      id="preview"
+      class="rounded-xl border border-zinc-800 min-h-[260px]"
+      style="background: linear-gradient(90deg, #6366f1, #ec4899);"
+    >
+    </div>
+
+    <!-- Controls -->
+    <div class="space-y-5">
+      <div class="flex gap-4">
+        <label class="text-sm">
+          <span class="block text-zinc-400 mb-1">Type</span>
+          <select id="type" class="bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2">
+            <option value="linear">Linear</option>
+            <option value="radial">Radial</option>
+          </select>
+        </label>
+        <label class="text-sm flex-1" id="angle-wrap">
+          <span class="block text-zinc-400 mb-1">Angle: <span id="angle-val">90</span>°</span>
+          <input id="angle" type="range" min="0" max="360" value="90" class="w-full" />
+        </label>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center gap-3">
+          <input type="color" id="c1" value="#6366f1" class="h-9 w-12 bg-transparent rounded cursor-pointer" />
+          <input type="text" id="c1t" value="#6366f1" class="bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1.5 text-sm w-28" />
+          <span class="text-zinc-500 text-sm">Color 1</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <input type="color" id="c2" value="#ec4899" class="h-9 w-12 bg-transparent rounded cursor-pointer" />
+          <input type="text" id="c2t" value="#ec4899" class="bg-zinc-900 border border-zinc-700 rounded-md px-2 py-1.5 text-sm w-28" />
+          <span class="text-zinc-500 text-sm">Color 2</span>
+        </div>
+      </div>
+
+      <!-- Code output -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-zinc-400 text-sm">CSS</span>
+          <button id="copy" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">
+            Copy
+          </button>
+        </div>
+        <pre id="code" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-sm text-emerald-300 overflow-x-auto"></pre>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About this CSS gradient generator</h2>
+    <p>
+      Use this free tool to create CSS background gradients without writing code
+      by hand. Choose between a linear gradient (with an adjustable angle) or a
+      radial gradient, set two colors, and copy the generated
+      <code class="text-zinc-300">background</code> property straight into your
+      stylesheet. Everything runs locally in your browser.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const preview = $('preview'), code = $('code');
+  const type = $('type'), angle = $('angle'), angleVal = $('angle-val'), angleWrap = $('angle-wrap');
+  const c1 = $('c1'), c2 = $('c2'), c1t = $('c1t'), c2t = $('c2t');
+
+  function build() {
+    const a = angle.value, col1 = c1.value, col2 = c2.value;
+    let css;
+    if (type.value === 'radial') {
+      css = `radial-gradient(circle, ${col1}, ${col2})`;
+      angleWrap.style.visibility = 'hidden';
+    } else {
+      css = `linear-gradient(${a}deg, ${col1}, ${col2})`;
+      angleWrap.style.visibility = 'visible';
+    }
+    preview.style.background = css;
+    code.textContent = `background: ${css};`;
+    angleVal.textContent = a;
+  }
+
+  // 颜色选择器 <-> 文本框双向同步
+  c1.addEventListener('input', () => { c1t.value = c1.value; build(); });
+  c2.addEventListener('input', () => { c2t.value = c2.value; build(); });
+  c1t.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(c1t.value)) { c1.value = c1t.value; build(); } });
+  c2t.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(c2t.value)) { c2.value = c2t.value; build(); } });
+  [type, angle].forEach((el) => el.addEventListener('input', build));
+
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(code.textContent);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+
+  build();
+</script>

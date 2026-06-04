@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="UUID Generator"
+  description="Free UUID / GUID generator. Generate random version 4 UUIDs in bulk and copy them with one click. Runs in your browser."
+  keywords="uuid generator, guid generator, generate uuid v4, random uuid online"
+>
+  <h1 class="text-2xl font-bold mb-1">🆔 UUID Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">Generate random version 4 UUIDs instantly.</p>
+
+  <div class="flex flex-wrap items-end gap-4 mb-5 text-sm">
+    <label>
+      <span class="block text-zinc-400 mb-1">How many</span>
+      <input id="count" type="number" value="5" min="1" max="500" class="w-24 bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+    </label>
+    <label class="flex items-center gap-2 text-zinc-400">
+      <input type="checkbox" id="upper" class="accent-indigo-500" /> Uppercase
+    </label>
+    <button id="gen" class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Generate</button>
+    <button id="copy" class="px-4 py-2 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">Copy all</button>
+  </div>
+
+  <div id="out" class="bg-zinc-900 border border-zinc-800 rounded-lg divide-y divide-zinc-800 font-mono text-sm"></div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About UUIDs</h2>
+    <p>
+      A UUID (universally unique identifier), also called GUID, is a 128-bit value
+      used as a practically-unique ID for database rows, keys and distributed
+      systems. This generator uses the browser's cryptographically-secure
+      <code class="text-zinc-300">crypto.randomUUID()</code> to produce version 4
+      (random) UUIDs. Click any row to copy a single value.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function newUuid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    // 兜底：手动 v4
+    return '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+      (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)
+    );
+  }
+
+  function generate() {
+    const count = Math.max(1, Math.min(500, Number($('count').value) || 1));
+    const upper = $('upper').checked;
+    const list = Array.from({ length: count }, () => {
+      const u = newUuid();
+      return upper ? u.toUpperCase() : u;
+    });
+    const out = $('out');
+    out.innerHTML = '';
+    list.forEach((u) => {
+      const row = document.createElement('button');
+      row.className = 'w-full text-left px-4 py-2 hover:bg-zinc-800 transition-colors flex justify-between items-center';
+      row.innerHTML = `<span>${u}</span><span class="text-zinc-600 text-xs">copy</span>`;
+      row.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(u);
+        const tag = row.querySelector('span:last-child');
+        tag.textContent = 'copied!'; tag.className = 'text-emerald-400 text-xs';
+        setTimeout(() => { tag.textContent = 'copy'; tag.className = 'text-zinc-600 text-xs'; }, 1000);
+      });
+      out.appendChild(row);
+    });
+    out.dataset.all = list.join('\n');
+  }
+
+  $('gen').addEventListener('click', generate);
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('out').dataset.all || '');
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+  generate();
+</script>

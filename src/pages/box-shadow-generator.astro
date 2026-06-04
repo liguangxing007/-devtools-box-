@@ -1,0 +1,106 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Box Shadow Generator"
+  description="Free CSS box-shadow generator with live preview. Adjust offset, blur, spread, color and inset, then copy the box-shadow CSS code."
+  keywords="box shadow generator, css box-shadow, drop shadow css, box shadow css generator"
+>
+  <h1 class="text-2xl font-bold mb-1">🌑 Box Shadow Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Tweak the sliders and copy a perfect CSS <code>box-shadow</code>.
+  </p>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <!-- Preview -->
+    <div class="rounded-xl border border-zinc-800 flex items-center justify-center min-h-[300px] bg-zinc-100">
+      <div id="box" class="w-32 h-32 rounded-2xl bg-white"></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="space-y-4 text-sm">
+      <label class="block">
+        <span class="text-zinc-400">Offset X: <b id="x-val">0</b>px</span>
+        <input id="x" type="range" min="-50" max="50" value="0" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Offset Y: <b id="y-val">10</b>px</span>
+        <input id="y" type="range" min="-50" max="50" value="10" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Blur: <b id="blur-val">25</b>px</span>
+        <input id="blur" type="range" min="0" max="100" value="25" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Spread: <b id="spread-val">-5</b>px</span>
+        <input id="spread" type="range" min="-50" max="50" value="-5" class="w-full" />
+      </label>
+      <label class="block">
+        <span class="text-zinc-400">Opacity: <b id="op-val">0.25</b></span>
+        <input id="op" type="range" min="0" max="100" value="25" class="w-full" />
+      </label>
+      <div class="flex items-center gap-4">
+        <label class="flex items-center gap-2">
+          <input type="color" id="color" value="#000000" class="h-9 w-12 bg-transparent rounded cursor-pointer" />
+          <span class="text-zinc-400">Color</span>
+        </label>
+        <label class="flex items-center gap-2">
+          <input type="checkbox" id="inset" class="accent-indigo-500" />
+          <span class="text-zinc-400">Inset</span>
+        </label>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-zinc-400">CSS</span>
+          <button id="copy" class="text-xs px-3 py-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Copy</button>
+        </div>
+        <pre id="code" class="bg-zinc-900 border border-zinc-800 rounded-md p-3 text-emerald-300 overflow-x-auto"></pre>
+      </div>
+    </div>
+  </div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About this box-shadow generator</h2>
+    <p>
+      The CSS <code class="text-zinc-300">box-shadow</code> property takes
+      horizontal and vertical offsets, a blur radius, a spread radius and a
+      color. This generator lets you drag sliders to design the exact shadow you
+      want, preview it live, toggle the <code>inset</code> keyword for inner
+      shadows, and copy the final CSS in one click.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const box = $('box'), code = $('code');
+  const ids = ['x', 'y', 'blur', 'spread', 'op', 'color', 'inset'];
+
+  function hexToRgba(hex, alpha) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function build() {
+    const x = $('x').value, y = $('y').value, blur = $('blur').value,
+      spread = $('spread').value, op = ($('op').value / 100).toFixed(2),
+      color = $('color').value, inset = $('inset').checked ? 'inset ' : '';
+    $('x-val').textContent = x; $('y-val').textContent = y;
+    $('blur-val').textContent = blur; $('spread-val').textContent = spread;
+    $('op-val').textContent = op;
+    const css = `${inset}${x}px ${y}px ${blur}px ${spread}px ${hexToRgba(color, op)}`;
+    box.style.boxShadow = css;
+    code.textContent = `box-shadow: ${css};`;
+  }
+
+  ids.forEach((id) => $(id).addEventListener('input', build));
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(code.textContent);
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+  build();
+</script>

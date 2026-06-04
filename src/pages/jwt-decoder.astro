@@ -1,0 +1,86 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="JWT Decoder"
+  description="Free online JWT decoder. Decode a JSON Web Token to inspect its header and payload locally — nothing is sent to a server."
+  keywords="jwt decoder, decode jwt, json web token decoder, jwt parser online"
+>
+  <h1 class="text-2xl font-bold mb-1">🪪 JWT Decoder</h1>
+  <p class="text-zinc-400 text-sm mb-6">
+    Paste a JSON Web Token to inspect its header and payload. 100% local — your
+    token never leaves the browser.
+  </p>
+
+  <label class="block text-sm text-zinc-400 mb-1">JWT</label>
+  <textarea id="input" spellcheck="false"
+    placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0In0.xxxxx"
+    class="w-full h-28 bg-zinc-900 border border-zinc-800 rounded-lg p-4 font-mono text-sm break-all resize-y focus:outline-none focus:border-indigo-500"></textarea>
+
+  <div id="error" class="text-red-400 text-sm my-2 h-5"></div>
+
+  <div class="grid md:grid-cols-2 gap-4 mt-2">
+    <div>
+      <h2 class="text-sm text-indigo-300 mb-1">Header</h2>
+      <pre id="header" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 text-sm text-zinc-200 overflow-x-auto min-h-[120px]"></pre>
+    </div>
+    <div>
+      <h2 class="text-sm text-pink-300 mb-1">Payload</h2>
+      <pre id="payload" class="bg-zinc-900 border border-zinc-800 rounded-lg p-4 text-sm text-zinc-200 overflow-x-auto min-h-[120px]"></pre>
+    </div>
+  </div>
+
+  <p id="exp" class="text-sm mt-3"></p>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About JWT</h2>
+    <p>
+      A JSON Web Token has three Base64URL parts separated by dots:
+      <code>header.payload.signature</code>. The header and payload are just
+      encoded JSON (not encrypted), so anyone can read them — this tool decodes
+      them for inspection. Note: it does <b>not</b> verify the signature, and you
+      should never paste production secrets anywhere you don't trust. Here,
+      everything runs locally.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const input = $('input'), errEl = $('error');
+
+  function b64urlToJson(part) {
+    let s = part.replace(/-/g, '+').replace(/_/g, '/');
+    while (s.length % 4) s += '=';
+    const bin = atob(s);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    const text = new TextDecoder().decode(bytes);
+    return JSON.parse(text);
+  }
+
+  function decode() {
+    errEl.textContent = '';
+    $('header').textContent = ''; $('payload').textContent = ''; $('exp').textContent = '';
+    const val = input.value.trim();
+    if (!val) return;
+    const parts = val.split('.');
+    if (parts.length < 2) { errEl.textContent = '✗ Not a valid JWT (need header.payload.signature)'; return; }
+    try {
+      const header = b64urlToJson(parts[0]);
+      const payload = b64urlToJson(parts[1]);
+      $('header').textContent = JSON.stringify(header, null, 2);
+      $('payload').textContent = JSON.stringify(payload, null, 2);
+      if (payload.exp) {
+        const d = new Date(payload.exp * 1000);
+        const expired = d.getTime() < new Date().getTime();
+        $('exp').innerHTML = `Expires: <span class="font-mono">${d.toISOString()}</span> ` +
+          (expired ? '<span class="text-red-400">(expired)</span>' : '<span class="text-emerald-400">(valid)</span>');
+      }
+    } catch (e) {
+      errEl.textContent = '✗ Failed to decode — is this a well-formed JWT?';
+    }
+  }
+
+  input.addEventListener('input', decode);
+</script>

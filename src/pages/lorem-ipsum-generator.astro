@@ -1,0 +1,95 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  title="Lorem Ipsum Generator"
+  description="Free Lorem Ipsum generator. Create placeholder text by paragraphs, sentences or words and copy it instantly."
+  keywords="lorem ipsum generator, placeholder text, dummy text generator, filler text"
+>
+  <h1 class="text-2xl font-bold mb-1">📝 Lorem Ipsum Generator</h1>
+  <p class="text-zinc-400 text-sm mb-6">Generate placeholder text for your mockups and designs.</p>
+
+  <div class="flex flex-wrap items-end gap-4 mb-5 text-sm">
+    <label>
+      <span class="block text-zinc-400 mb-1">Amount</span>
+      <input id="count" type="number" value="3" min="1" max="100" class="w-24 bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2" />
+    </label>
+    <label>
+      <span class="block text-zinc-400 mb-1">Unit</span>
+      <select id="unit" class="bg-zinc-900 border border-zinc-700 rounded-md px-3 py-2">
+        <option value="paragraphs">Paragraphs</option>
+        <option value="sentences">Sentences</option>
+        <option value="words">Words</option>
+      </select>
+    </label>
+    <label class="flex items-center gap-2 text-zinc-400">
+      <input type="checkbox" id="startClassic" class="accent-indigo-500" checked />
+      Start with "Lorem ipsum…"
+    </label>
+    <button id="gen" class="px-4 py-2 rounded-md bg-indigo-600 hover:bg-indigo-500 transition-colors">Generate</button>
+    <button id="copy" class="px-4 py-2 rounded-md bg-zinc-800 hover:bg-zinc-700 transition-colors">Copy</button>
+  </div>
+
+  <div id="out" class="bg-zinc-900 border border-zinc-800 rounded-lg p-5 text-zinc-300 leading-relaxed space-y-4 min-h-[200px]"></div>
+
+  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">About Lorem Ipsum</h2>
+    <p>
+      Lorem Ipsum is scrambled Latin-like placeholder text used since the 1500s
+      to fill layouts so designers can focus on visual structure instead of
+      content. Generate as many paragraphs, sentences or words as you need and
+      drop them into your mockup.
+    </p>
+  </section>
+</Layout>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const WORDS = ('lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor ' +
+    'incididunt ut labore et dolore magna aliqua enim ad minim veniam quis nostrud exercitation ' +
+    'ullamco laboris nisi aliquip ex ea commodo consequat duis aute irure in reprehenderit voluptate ' +
+    'velit esse cillum eu fugiat nulla pariatur excepteur sint occaecat cupidatat non proident sunt ' +
+    'culpa qui officia deserunt mollit anim id est laborum').split(' ');
+
+  const rand = (n) => Math.floor(Math.random() * n);
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+  function makeSentence() {
+    const len = 6 + rand(10);
+    const words = Array.from({ length: len }, () => WORDS[rand(WORDS.length)]);
+    return cap(words.join(' ')) + '.';
+  }
+  function makeParagraph() {
+    const len = 3 + rand(4);
+    return Array.from({ length: len }, makeSentence).join(' ');
+  }
+
+  function generate() {
+    const count = Math.max(1, Math.min(100, Number($('count').value) || 1));
+    const unit = $('unit').value;
+    const out = $('out');
+    out.innerHTML = '';
+    let blocks = [];
+    if (unit === 'words') {
+      blocks = [cap(Array.from({ length: count }, () => WORDS[rand(WORDS.length)]).join(' ')) + '.'];
+    } else if (unit === 'sentences') {
+      blocks = [Array.from({ length: count }, makeSentence).join(' ')];
+    } else {
+      blocks = Array.from({ length: count }, makeParagraph);
+    }
+    if ($('startClassic').checked && blocks.length) {
+      blocks[0] = 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. ' + blocks[0];
+    }
+    blocks.forEach((b) => { const p = document.createElement('p'); p.textContent = b; out.appendChild(p); });
+    out.dataset.text = blocks.join('\n\n');
+  }
+
+  $('gen').addEventListener('click', generate);
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('out').dataset.text || '');
+    const btn = $('copy'); const t = btn.textContent;
+    btn.textContent = 'Copied!'; setTimeout(() => (btn.textContent = t), 1200);
+  });
+  generate();
+</script>
