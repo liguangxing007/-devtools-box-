@@ -1,20 +1,21 @@
 ---
-import { SITE_NAME, tools } from '../data/tools.js';
+import { SITE_NAME, categories } from '../data/tools.js';
 ---
 
 <header class="border-b border-zinc-800 bg-zinc-950/80 backdrop-blur sticky top-0 z-20">
-  <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-    <a href="/" class="font-bold text-lg tracking-tight flex items-center gap-2">
-      <span>🧰</span><span>{SITE_NAME}</span>
+  <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-4">
+    <a href="/" class="font-bold text-lg tracking-tight flex items-center gap-2 shrink-0">
+      <span>🧰</span><span class="hidden sm:inline">{SITE_NAME}</span>
     </a>
-    <nav class="hidden md:flex items-center gap-1 text-sm">
+
+    <nav class="flex items-center gap-1 text-sm overflow-x-auto no-scrollbar">
       {
-        tools.map((t) => (
+        categories.map((c) => (
           <a
-            href={`/${t.slug}`}
-            class="px-3 py-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
+            href={`/#${c.id}`}
+            class="px-3 py-1.5 rounded-md text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors whitespace-nowrap"
           >
-            {t.emoji} {t.zh}
+            {c.zh}
           </a>
         ))
       }

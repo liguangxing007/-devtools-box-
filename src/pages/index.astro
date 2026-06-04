@@ -1,49 +1,61 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { tools, SITE_NAME, SITE_TAGLINE } from '../data/tools.js';
+import { toolsByCategory, tools, SITE_NAME, SITE_TAGLINE } from '../data/tools.js';
+
+const groups = toolsByCategory();
 ---
 
 <Layout
   title=""
-  description="Free, fast, no-signup CSS and developer tools — gradient generator, box-shadow, glassmorphism, color palettes and more. Runs entirely in your browser."
-  keywords="css tools, css generator, developer tools, gradient generator, box shadow generator"
+  description="Free, fast, no-signup CSS and developer tools — gradient generator, box-shadow, glassmorphism, JSON formatter, color tools and more. Runs entirely in your browser."
+  keywords="css tools, css generator, developer tools, gradient generator, json formatter, color converter"
 >
-  <section class="text-center py-10">
-    <h1 class="text-4xl sm:text-5xl font-bold tracking-tight">
-      {SITE_NAME}
-    </h1>
+  <!-- Hero -->
+  <section class="text-center py-12">
+    <h1 class="text-4xl sm:text-5xl font-bold tracking-tight">{SITE_NAME}</h1>
     <p class="mt-4 text-lg text-zinc-400 max-w-xl mx-auto">{SITE_TAGLINE}</p>
-    <p class="mt-2 text-sm text-zinc-600">
-      No signup · No upload · Copy-paste ready CSS
+    <p class="mt-3 inline-flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm text-zinc-600">
+      <span>✓ No signup</span><span>✓ No upload</span><span>✓ 100% in your browser</span>
     </p>
+    <p class="mt-2 text-xs text-zinc-700">{tools.length} free tools and counting</p>
   </section>
 
-  <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
-    {
-      tools.map((t) => (
-        <a
-          href={`/${t.slug}`}
-          class="group rounded-xl border border-zinc-800 bg-zinc-900/40 p-5 hover:border-zinc-600 hover:bg-zinc-900 transition-colors"
-        >
-          <div class="text-3xl">{t.emoji}</div>
-          <h2 class="mt-3 font-semibold text-zinc-100 group-hover:text-white">
-            {t.title}
-          </h2>
-          <p class="mt-1 text-sm text-zinc-500">{t.desc}</p>
-        </a>
-      ))
-    }
-  </section>
+  <!-- Tool groups -->
+  {
+    groups.map((g) => (
+      <section id={g.id} class="mt-10 scroll-mt-20">
+        <div class="flex items-baseline gap-3 mb-4 border-b border-zinc-800 pb-2">
+          <h2 class="text-lg font-semibold text-zinc-200">{g.zh}</h2>
+          <span class="text-xs text-zinc-600">{g.en} · {g.items.length}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {g.items.map((t) => (
+            <a
+              href={`/${t.slug}`}
+              class="group flex items-start gap-3 rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 hover:border-indigo-500/50 hover:bg-zinc-900 transition-colors"
+            >
+              <span class="text-2xl leading-none mt-0.5">{t.emoji}</span>
+              <span class="min-w-0">
+                <span class="block font-medium text-zinc-100 group-hover:text-white">{t.zh}</span>
+                <span class="block text-xs text-zinc-500 mt-0.5 line-clamp-2">{t.desc}</span>
+              </span>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))
+  }
 
-  <section class="mt-12 text-sm text-zinc-500 leading-relaxed max-w-3xl">
-    <h2 class="text-zinc-300 font-semibold mb-2">Free CSS tools for developers</h2>
+  <!-- SEO copy -->
+  <section class="mt-16 text-sm text-zinc-500 leading-relaxed max-w-3xl">
+    <h2 class="text-zinc-300 font-semibold mb-2">Free online tools for developers</h2>
     <p>
       {SITE_NAME} is a collection of small, fast, privacy-friendly tools for
       front-end developers and designers. Every tool runs entirely in your
       browser — nothing is uploaded to a server. Generate CSS gradients, box
-      shadows, glassmorphism effects, border radius shapes and color palettes,
-      then copy production-ready code in one click. New tools are added
-      regularly.
+      shadows and glassmorphism, convert colors and units, format JSON, test
+      regular expressions, decode JWTs and more — then copy the result in one
+      click. New tools are added regularly.
     </p>
   </section>
 </Layout>

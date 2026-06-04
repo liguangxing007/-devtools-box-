@@ -11,6 +11,7 @@ const {
 
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const fullTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
+const isHome = Astro.url.pathname === '/';
 ---
 
 <!doctype html>
@@ -37,10 +38,22 @@ const fullTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <style is:global>
+      /* 隐藏导航横向滚动条但保留可滚动 */
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
   </head>
   <body class="min-h-screen bg-zinc-950 text-zinc-100 antialiased flex flex-col">
     <Header />
     <main class="flex-1 w-full max-w-5xl mx-auto px-4 py-8">
+      {
+        !isHome && (
+          <a href="/" class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-300 transition-colors mb-5">
+            ← All tools
+          </a>
+        )
+      }
       <slot />
     </main>
     <Footer />
